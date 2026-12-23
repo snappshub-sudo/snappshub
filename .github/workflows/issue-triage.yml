@@ -1,0 +1,31 @@
+name: Issue intake triage
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  comment:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask for useful triage details
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          body="$(cat <<'EOF'
+          Thanks for opening an issue! To help us triage it, please include any details that apply:
+
+          - What did you expect to happen, and what happened instead?
+          - What steps reproduce the problem?
+          - Which browser, operating system, or app version are you using?
+          - Are there relevant error messages or logs? Please remove secrets and personal information.
+
+          This is an automatic intake note; a maintainer will review the report.
+          EOF
+          )"
+          gh issue comment "$ISSUE_NUMBER" --body "$body"
